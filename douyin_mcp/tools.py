@@ -5,7 +5,7 @@ import sqlite3
 import time
 
 from . import browser as browser_mod
-from . import errors, official, public
+from . import errors, official, public, publish as publish_mod
 
 CONFIG_DIR = os.path.expanduser("~/.config/douyin-mcp")
 PROFILE_DIR = os.path.join(CONFIG_DIR, "profile")
@@ -252,3 +252,10 @@ def avatar_comment(ref, comment_id, text):
     if not text or not text.strip():
         return errors.err("bad_argument", "回复内容不能为空")
     return official.avatar_comment_create(vid, comment_id, text.strip())
+
+
+# ---- 发视频（开放平台 video.create，需自填 Key） ----
+
+def publish_video(path, text=""):
+    """发视频：上传 + 发布。无 Key 时返回 publish_key_missing，不会假装成功。"""
+    return publish_mod.publish_video(path, text=text or "")

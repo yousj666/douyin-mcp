@@ -50,11 +50,11 @@ def main():
             except json.JSONDecodeError:
                 return {"_raw": text[:300]}
 
-        print("== douyin_login_status (expect not logged in) ==")
+        print("== douyin_login_status ==")
         r = call_tool("douyin_login_status")
         print(json.dumps(r, ensure_ascii=False)[:400])
         assert r.get("ok") is True
-        assert r.get("data", {}).get("official_logged_in") is False
+        logged_in = bool((r.get("data") or {}).get("official_logged_in"))
 
         print("== douyin_hot (expect real data) ==")
         r = call_tool("douyin_hot", {"count": 3})
@@ -62,11 +62,32 @@ def main():
         assert r.get("ok") is True, f"hot failed: {r}"
         assert len(r.get("data") or []) >= 1, "热榜为空"
 
-        print("== douyin_my_videos (expect not_logged_in) ==")
+        print("== douyin_my_videos (depends on login state) ==")
         r = call_tool("douyin_my_videos", {"count": 3})
         print(json.dumps(r, ensure_ascii=False)[:300])
-        assert r.get("ok") is False
-        assert r.get("error", {}).get("code") == "not_logged_in"
+        if logged_in:
+            assert r.get("ok") is True, f"my_videos failed while logged in: {r}"
+        else:
+            assert r.get("ok") is False
+            assert r.get("error", {}).get("code") == "not_logged_in"
+
+        print("== douyin_publish_video (expect publish_key_missing when no key) ==")
+        key_set = bool(os.environ.get("DOUYIN_PUBLISH_ACCESS_TOKEN")) or os.path.isfile(
+            os.path.expanduser("~/.config/douyin-mcp/publish.json"))
+        if key_set:
+            print("skip: publish key configured, real upload not attempted in smoke test")
+        else:
+            dummy = os.path.join(ROOT, "smoke-test-dummy.mp4")
+            with open(dummy, "wb") as f:
+                f.write(b"\x00" * 64)
+            try:
+                r = call_tool("douyin_publish_video",
+                              {"video_path": dummy, "text": "smoke test"})
+                print(json.dumps(r, ensure_ascii=False)[:400])
+                assert r.get("ok") is False
+                assert r.get("error", {}).get("code") == "publish_key_missing", r
+            finally:
+                os.remove(dummy)
 
         print("\nSMOKE TEST PASSED")
         return 0

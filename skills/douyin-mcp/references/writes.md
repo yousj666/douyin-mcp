@@ -28,7 +28,16 @@ a_bogus 签名。工具返回抖音服务器的原始回包，`status_code == 0`
 不能直接发表评论（`level=1` 回一级评论，`level>=2` 回更深评论需
 `parent_id`）。
 
+## 发视频（开放平台，需先填 Key）
+
+`publish` / `douyin_publish_video`：上传视频文件 + 调开放平台
+`video/create` 发布。官方 CLI 1.0.10 没有发视频命令，扫码登录的令牌也
+调不通发视频接口（实测回 `2190002 access_token无效`），必须先去抖音开放
+平台 open.douyin.com 自建应用、申请 video.create 权限，把 access_token
+填进 `~/.config/douyin-mcp/publish.json`（字段 `access_token`）或环境
+变量 `DOUYIN_PUBLISH_ACCESS_TOKEN`。没填 Key 时工具返回
+`publish_key_missing`，并告诉用户去哪里申请、填哪里，不会假装成功。
+
 ## 不支持的写操作
 
-官方 CLI 1.0.10 与本工具 v1 均不支持：发视频、本人身份发私信。
-不要声称能发。
+本工具 v1 不支持：本人身份发私信。不要声称能发。

@@ -145,6 +145,15 @@ def douyin_avatar_comment(video: str, comment_id: str, text: str) -> str:
     return _dump(tools.avatar_comment(video, comment_id, text))
 
 
+@mcp.tool()
+def douyin_publish_video(video_path: str, text: str = "") -> str:
+    """发视频到自己的抖音账号：先上传视频文件，再调用开放平台发布。
+    需要先在抖音开放平台申请 video.create 权限，把 access_token 填进
+    ~/.config/douyin-mcp/publish.json 或环境变量 DOUYIN_PUBLISH_ACCESS_TOKEN；
+    没填 Key 时直接返回 publish_key_missing，不会假装发布成功。"""
+    return _dump(tools.publish_video(video_path, text=text))
+
+
 def main():
     mcp.run()
 

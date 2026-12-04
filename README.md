@@ -117,6 +117,7 @@ Claude Desktop（`claude_desktop_config.json`）：
 | `douyin_my_favorites` | 自己收藏的作品 |
 | `douyin_history` | 观看/直播/评论历史 |
 | `douyin_avatar_comment` | 以 AI 分身身份回评 |
+| `douyin_publish_video` | 发视频（开放平台，需先填 Key） |
 
 CLI 命令与之一一对应，见 `skills/douyin-mcp/references/cli.md`。
 
@@ -128,9 +129,24 @@ CLI 命令与之一一对应，见 `skills/douyin-mcp/references/cli.md`。
 | 热榜、公开搜索、任意公开视频/用户/评论 | tamnd/douyin-cli（可选） | 无需登录 |
 | 推荐流、本人身份点赞/评论/关注/收藏 | 浏览器（Playwright + 系统 Chrome） | 浏览器扫码 |
 | 以 AI 分身身份回评 | 官方 CLI | 官方扫码 + 已建分身 |
+| 发视频 | 开放平台 video.create | 开发者平台申请的 Key |
 
 **官方 CLI 1.0.10 没有**：公开搜索、推荐流、本人身份点赞/评论/关注/
-收藏、发视频。**本工具 v1 也不支持发视频与本人身份发私信**，不声称能发。
+收藏、发视频。**本工具 v1 也不支持本人身份发私信**，不声称能发。
+
+## 发视频（需先填 Key）
+
+```sh
+douyin-mcp publish ./video.mp4 --text "文案"
+```
+
+先去抖音开放平台 open.douyin.com 自建应用、申请 video.create（视频发布）
+权限，把 access_token 填进 `~/.config/douyin-mcp/publish.json`
+（JSON，字段 `access_token`，文件权限建议 600），或设置环境变量
+`DOUYIN_PUBLISH_ACCESS_TOKEN`。没填 Key 时工具直接返回
+`publish_key_missing` 并告诉你去哪里申请，不会假装发布成功。
+官方 CLI 的扫码登录代替不了这个 Key（实测那张令牌调发视频接口会被回
+`2190002 access_token无效`）。
 
 **已知限制**：
 - 机房/非中国 IP 下，公开搜索与公开视频信息可能被抖音反机器人墙挡住

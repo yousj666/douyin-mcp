@@ -179,6 +179,11 @@ def main(argv=None):
     pw.add_argument("video")
     pw.set_defaults(fn=lambda a: (_print(tools.follow_author(a.video)), 0)[1])
 
+    pv3 = sub.add_parser("publish", help="发视频（开放平台，需先填 Key）")
+    pv3.add_argument("video", help="本地视频文件路径")
+    pv3.add_argument("--text", default="", help="视频文案")
+    pv3.set_defaults(fn=lambda a: (_print(tools.publish_video(a.video, a.text)), 0)[1])
+
     pm = sub.add_parser("mcp", help="启动 MCP 服务器（stdio）")
     pm.set_defaults(fn=lambda a: (_run_mcp(), 0)[1])
 
