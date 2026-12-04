@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "douyin-mcp"
+version = "0.1.0"
+description = "抖音 CLI + Skill + MCP 服务器：扫码登录，任何 AI 都能接"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0,<2",
+]
+
+[project.optional-dependencies]
+browser = [
+    "playwright",
+]
+
+[project.scripts]
+douyin-mcp = "douyin_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yousj666/douyin-mcp"
+
+[tool.setuptools.packages.find]
+include = ["douyin_mcp*"]
